@@ -1,7 +1,8 @@
 import { cacheLife } from "next/cache";
+import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { Container, Eyebrow } from "@/components/ui/primitives";
-import { siteConfig, socialLinks } from "@/config/site";
+import { siteConfig, socialLinks, staticPages } from "@/config/site";
 
 async function getCurrentYear() {
   "use cache";
@@ -35,7 +36,18 @@ export async function SiteFooter() {
             </ul>
           )}
         </div>
-        <div className="space-y-2 sm:text-right">
+        <div className="space-y-4 sm:text-right">
+          <nav aria-label="Footer">
+            <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium sm:justify-end">
+              {staticPages.map((page) => (
+                <li key={page.href}>
+                  <Link href={page.href} className="text-soft transition-colors hover:text-accent">
+                    {page.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
           <Eyebrow>{siteConfig.pillarsLine}</Eyebrow>
           <p className="font-mono text-xs text-muted">
             © {await getCurrentYear()} {siteConfig.name}. {siteConfig.tagline}.

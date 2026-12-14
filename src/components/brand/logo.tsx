@@ -17,12 +17,11 @@ export function Logo({ size = "md", className = "" }: LogoProps) {
   return (
     <Link
       href="/"
-      aria-label="The Decoderz — home"
       className={`group inline-flex items-center gap-3 ${className}`}
     >
       <LensMark className={`${s.mark} transition-transform duration-300 group-hover:-rotate-6`} />
       <span className="flex flex-col">
-        <span className={`${s.the} font-medium leading-none text-accent`}>the</span>
+        <span className={`${s.the} font-medium leading-none text-accent`}>the</span>{" "}
         <span
           className={`${s.word} font-extrabold leading-[0.9] tracking-[-0.035em] text-paper`}
         >

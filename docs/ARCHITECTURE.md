@@ -104,6 +104,14 @@ Jo already bana hua hai:
 | robots.txt (preview deploys pe noindex) | `src/app/robots.ts` |
 | sitemap.xml (home + live sections) | `src/app/sitemap.ts` |
 | Favicon, Apple icon, manifest, logo.png | `src/app/icon.svg`, `apple-icon.tsx`, `manifest.ts`, `public/logo.png` |
+| Trust pages (About, Editorial policy, Privacy, Contact) + breadcrumbs | `src/app/(site)/*/page.tsx`, `components/layout/content-page.tsx` |
+| FAQPage schema (home) | `components/landing/faq.tsx` |
+| Branded 404 | `src/app/not-found.tsx` |
+| Security headers | `next.config.ts` |
+| Vercel Analytics + Speed Insights (real-user Core Web Vitals) | `src/app/layout.tsx` — dono Vercel dashboard mein enable hone chahiye |
+
+Privacy policy ko site ke asal kaam ke mutabiq rakhein: accounts, newsletter, comments,
+job applications ya ads aayein to pehle policy update karein.
 
 Har naye page ke liye rules:
 - `export const metadata = pageMetadata({ title, description, path })`, ya dynamic pages mein `generateMetadata` se.

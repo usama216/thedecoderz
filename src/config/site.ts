@@ -41,6 +41,11 @@ export const siteConfig = {
   ],
   pillarsLine: "PAKISTAN · GLOBAL · TECH",
   url: resolveSiteUrl(),
+  /**
+   * Public contact address, e.g. contact@thedecoderz.com (Hostinger email).
+   * Leave empty until it exists: the contact page then points to social DMs only.
+   */
+  contactEmail: "",
 } as const;
 
 export type SocialLink = {
@@ -61,7 +66,18 @@ export const socialLinks: SocialLink[] = [
 export const navLinks = [
   { label: "Perspectives", href: "/#perspectives" },
   { label: "Formats", href: "/#formats" },
-  { label: "About", href: "/#about" },
+  { label: "About", href: "/about" },
   { label: "Platform", href: "/#platform" },
   { label: "FAQ", href: "/#faq" },
+] as const;
+
+/**
+ * Standalone pages. Listed in the footer and in sitemap.xml.
+ * Add every new static page here.
+ */
+export const staticPages = [
+  { label: "About us", href: "/about" },
+  { label: "Editorial policy", href: "/editorial-policy" },
+  { label: "Privacy policy", href: "/privacy-policy" },
+  { label: "Contact", href: "/contact" },
 ] as const;

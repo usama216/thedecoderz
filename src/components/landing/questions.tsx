@@ -15,7 +15,10 @@ export function Questions() {
   return (
     <section className="border-y border-line bg-surface/40 py-20 sm:py-28">
       <Container>
-        <Eyebrow>EVERYONE HAS QUESTIONS. WHO HAS THE ANSWERS?</Eyebrow>
+        <Eyebrow>EVERYONE HAS QUESTIONS</Eyebrow>
+        <h2 className="mt-4 text-4xl leading-[0.95] font-extrabold tracking-[-0.04em] sm:text-6xl">
+          Who has the <span className="text-accent">answers?</span>
+        </h2>
         <ul className="mt-10 flex flex-wrap gap-3 sm:gap-4">
           {questions.map((q, i) => (
             <li

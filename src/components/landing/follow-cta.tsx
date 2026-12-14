@@ -41,7 +41,7 @@ export function FollowCta() {
                     className="inline-flex items-center gap-2 rounded-full px-5 py-3 font-bold ring-2 ring-ink/25 ring-inset"
                   >
                     {social.label}
-                    <span className="font-mono text-[10px] tracking-[0.16em] text-ink/60">SOON</span>
+                    <span className="font-mono text-[10px] font-bold tracking-[0.16em] text-ink">SOON</span>
                   </li>
                 ),
               )}

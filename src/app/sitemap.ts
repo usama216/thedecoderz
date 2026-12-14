@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { platformSections } from "@/config/sections";
-import { siteConfig } from "@/config/site";
+import { siteConfig, staticPages } from "@/config/site";
 
 /**
  * Home + every section marked "live" in config/sections.ts.
@@ -17,5 +17,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     }));
 
-  return [{ url: siteConfig.url, changeFrequency: "daily", priority: 1 }, ...liveSections];
+  const pages = staticPages.map((page) => ({
+    url: `${siteConfig.url}${page.href}`,
+    changeFrequency: "monthly" as const,
+    priority: 0.5,
+  }));
+
+  return [{ url: siteConfig.url, changeFrequency: "daily", priority: 1 }, ...liveSections, ...pages];
 }

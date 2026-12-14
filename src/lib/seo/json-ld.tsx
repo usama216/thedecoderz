@@ -61,3 +61,18 @@ export function faqSchema(items: { q: string; a: string }[]) {
     })),
   };
 }
+
+/** BreadcrumbList: Home › ...items. Paths are site-relative ("/about"). */
+export function breadcrumbSchema(items: { name: string; path: string }[]) {
+  const trail = [{ name: "Home", path: "/" }, ...items];
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: trail.map((item, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: item.name,
+      item: item.path === "/" ? siteConfig.url : `${siteConfig.url}${item.path}`,
+    })),
+  };
+}
