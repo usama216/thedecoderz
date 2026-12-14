@@ -54,7 +54,11 @@ export async function PostArticle({ post }: { post: PostDetail }) {
           </nav>
 
           {post.category && (
-            <p className="mt-10 font-mono text-xs tracking-[0.18em] text-accent uppercase">{post.category.name}</p>
+            <p className="mt-10 font-mono text-xs tracking-[0.18em] text-accent uppercase">
+              <Link href={`/topics/${post.category.slug}`} className="hover:underline">
+                {post.category.name}
+              </Link>
+            </p>
           )}
           <h1 className="mt-4 text-4xl leading-[1.02] font-extrabold tracking-[-0.04em] text-balance sm:text-6xl">
             {post.title}

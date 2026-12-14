@@ -16,18 +16,14 @@ export function About() {
         </div>
         <div className="space-y-5 text-lg leading-relaxed text-soft">
           <p>
-            <strong className="text-paper">The Decoderz</strong> is a Pakistani news and explainer
-            platform. We break down <strong className="text-paper">Pakistan news</strong> — politics, the
-            economy, the IMF, petrol and electricity prices — and{" "}
-            <strong className="text-paper">world news</strong> in clear, simple English, so you know
-            what actually happened and how it affects you.
+            <strong className="text-paper">The Decoderz</strong> is an explainer platform from Pakistan.
+            We take the <strong className="text-paper">news</strong> and the questions people are asking
+            — about politics, the world, money, technology, science, health and everyday life — and
+            explain them in <strong className="text-paper">clear, simple English</strong>.
           </p>
           <p>
-            We also test and review <strong className="text-paper">tech news and AI tools</strong>, and
-            soon you will find <strong className="text-paper">study abroad</strong> guides,{" "}
-            <strong className="text-paper">scholarships</strong> and{" "}
-            <strong className="text-paper">jobs in Pakistan</strong> and abroad here too — all on one
-            platform.
+            No jargon and no noise: what happened, why it matters and what it means for you. Every
+            story is checked against its sources, and when something goes viral we check that too.
           </p>
         </div>
       </Container>

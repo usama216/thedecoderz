@@ -135,8 +135,20 @@ Har naye page ke liye rules:
 | Migrations chalayein (`.env.local` ka `DATABASE_URL`) | `npm run db:migrate` |
 | Admin banayein / password reset | `ADMIN_EMAIL`, `ADMIN_NAME`, `ADMIN_PASSWORD` set karke `npm run admin:create` |
 
-Roles: **admin** (sab kuch), **editor** (sab posts publish/edit, categories), **author**
+Roles: **admin** (sab kuch + team), **editor** (sab posts publish/edit, topics), **author**
 (sirf apne drafts; publish nahi kar sakta).
+
+## Admin dashboard (`/admin`)
+
+Sidebar wala dashboard. Pages: Overview (stats, recent posts, drafts), Posts (News/Blog
+filter, status tabs, search), Topics (add/edit; har topic ka public page `/topics/<slug>`),
+Team (sirf admin: members add, role change, password reset, remove), My account
+(naam/bio, password change).
+
+**Naya feature dashboard mein add karna:** page banayein
+`src/app/(admin)/admin/(dashboard)/<naam>/page.tsx` (shuru mein `requireUser()`), phir
+`src/config/admin-nav.ts` mein ek entry. `src/config/sections.ts` mein jo section
+`coming-soon` hai woh sidebar ke "Coming soon" group mein khud dikhta hai.
 
 ## Deploy & infra notes
 

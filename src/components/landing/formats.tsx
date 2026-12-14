@@ -12,8 +12,8 @@ export function Formats() {
   return (
     <section id="formats" className="scroll-mt-20 py-20 sm:py-28">
       <Container>
-        <SectionHeading eyebrow="HOW WE DECODE THE NEWS">
-          Complicated news, <span className="text-accent">made simple.</span>
+        <SectionHeading eyebrow="HOW WE DECODE">
+          Complicated things, <span className="text-accent">made simple.</span>
         </SectionHeading>
 
         <div className="grid gap-5 lg:grid-cols-3">
@@ -21,14 +21,14 @@ export function Formats() {
           <Card className="flex flex-col">
             <Tag className="self-start bg-accent text-ink">EXPLAINED SIMPLY</Tag>
             <h3 className="mt-6 text-3xl font-extrabold tracking-[-0.03em]">
-              What is an IMF program, really?
+              How does a message reach your phone?
             </h3>
             <ol className="mt-6 space-y-3">
               {[
-                "Pakistan runs short of dollars",
-                "The IMF lends in instalments",
-                "Conditions come attached",
-                "Reviews every few months",
+                "You tap send",
+                "It travels to the nearest tower",
+                "Undersea cables carry it across the world",
+                "It lands in under a second",
               ].map((step, i) => (
                 <li key={step} className="flex gap-4 text-soft">
                   <span className="font-mono text-sm text-accent">0{i + 1}</span>
@@ -36,7 +36,7 @@ export function Formats() {
                 </li>
               ))}
             </ol>
-            <p className="mt-auto pt-6 text-sm text-muted">A long report, in four plain steps.</p>
+            <p className="mt-auto pt-6 text-sm text-muted">Anything complicated, in a few plain steps.</p>
           </Card>
 
           {/* Myth vs Fact */}

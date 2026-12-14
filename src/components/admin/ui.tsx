@@ -66,3 +66,53 @@ export function Notice({ tone, children }: { tone: "success" | "error"; children
     </p>
   );
 }
+
+/** Title row at the top of every admin page. */
+export function PageHeader({
+  title,
+  description,
+  actions,
+}: {
+  title: string;
+  description?: ReactNode;
+  actions?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h1 className="text-3xl font-extrabold tracking-[-0.04em] sm:text-4xl">{title}</h1>
+        {description && <p className="mt-1.5 text-soft">{description}</p>}
+      </div>
+      {actions && <div className="flex flex-wrap items-center gap-3">{actions}</div>}
+    </div>
+  );
+}
+
+export const primaryButtonClass =
+  "inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 font-bold text-ink transition-colors hover:bg-accent-hover disabled:opacity-60";
+
+export const secondaryButtonClass =
+  "inline-flex items-center gap-2 rounded-full px-5 py-2.5 font-bold text-paper ring-1 ring-line transition-colors ring-inset hover:text-accent hover:ring-accent disabled:opacity-60";
+
+export function Panel({ title, action, children, className = "" }: { title?: string; action?: ReactNode; children: ReactNode; className?: string }) {
+  return (
+    <section className={`rounded-3xl bg-surface ring-1 ring-line ring-inset ${className}`}>
+      {title && (
+        <div className="flex items-center justify-between gap-4 border-b border-line px-6 py-4">
+          <h2 className="font-extrabold tracking-[-0.02em]">{title}</h2>
+          {action}
+        </div>
+      )}
+      {children}
+    </section>
+  );
+}
+
+export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
+  return (
+    <div className="rounded-3xl bg-surface p-10 text-center ring-1 ring-line ring-inset">
+      <p className="text-xl font-extrabold">{title}</p>
+      {children && <div className="mt-2 text-soft">{children}</div>}
+    </div>
+  );
+}

@@ -3,23 +3,27 @@ import { Container, SectionHeading } from "@/components/ui/primitives";
 export const faqs = [
   {
     q: "What is The Decoderz?",
-    a: "The Decoderz is a Pakistani news and explainer platform. We cover Pakistan, global and tech news and explain each story in plain English — what happened, why it matters and what it means for you.",
+    a: "The Decoderz is an explainer platform. We take the news and the questions people are asking and explain them in plain English — what happened, why it matters and what it means for you.",
   },
   {
     q: "What topics do you cover?",
-    a: "Pakistani politics and the economy (including the IMF, inflation, petrol and electricity prices), world news and how it affects Pakistan, technology and AI tools, and soon study abroad guides, scholarships and jobs.",
+    a: "Anything worth understanding: news and politics, world events, money and business, technology and AI, science, health, history and everyday life. If people are asking about it, we explain it.",
   },
   {
-    q: "When does the first episode come out?",
-    a: "Our first episode is in the edit room now. Follow us on Instagram and Facebook and turn on notifications to see it the day it goes live.",
+    q: "Is The Decoderz only about Pakistan?",
+    a: "No. We are based in Pakistan and explain local stories in depth, but we cover the whole world — and always show how a story connects to your life, wherever you are.",
   },
   {
-    q: "Will you post study abroad guides and job listings?",
-    a: "Yes. Our News and Blog sections are live now, and study abroad guides, scholarships and a job portal for roles in Pakistan and abroad are on the way.",
+    q: "Where can I find your content?",
+    a: "Read our News and Blog sections here, and follow us on Instagram and Facebook for short explainers and Myth vs Fact posts. Video explainers, study abroad guides and a job portal are on the way.",
   },
   {
     q: "How do you make sure your content is accurate?",
     a: "We work from official data, reports and statements, link to our sources, keep facts separate from opinions and publish corrections openly when we get something wrong.",
+  },
+  {
+    q: "Can I suggest a topic for you to explain?",
+    a: "Yes, please do. Send us a message on Instagram or Facebook, or email us through the contact page — many of our explainers start with a reader's question.",
   },
 ];
 

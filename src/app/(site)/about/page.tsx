@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib/seo/metadata";
 export const metadata = pageMetadata({
   title: "About Us",
   description:
-    "The Decoderz is a Pakistani news and explainer platform covering Pakistan, global and tech news in plain English — the story behind the headline.",
+    "The Decoderz is an explainer platform from Pakistan. We explain the news and everything behind it — politics, the world, money, tech, science and life — in plain English.",
   path: "/about",
 });
 
@@ -23,7 +23,7 @@ export default function AboutPage() {
       }
       crumb="About"
       path="/about"
-      intro={`${siteConfig.name} is a Pakistani news and explainer platform. We take the stories that matter — in Pakistan, around the world and in tech — and explain them in plain English.`}
+      intro={`${siteConfig.name} is an explainer platform from Pakistan. We take the news, and the questions everyone is asking, and explain them in plain English.`}
     >
       <h2>Why we exist</h2>
       <p>
@@ -34,23 +34,35 @@ export default function AboutPage() {
       </p>
 
       <h2>What we cover</h2>
+      <p>
+        Anything worth understanding. We explain the news as it happens and the bigger questions behind
+        it, across every subject people talk about:
+      </p>
       <ul>
         <li>
-          <strong>Pakistan:</strong> politics, the economy, the IMF, inflation, petrol and electricity
-          prices — and how each decision reaches ordinary people.
+          <strong>News &amp; politics</strong> — what was decided, by whom, and what changes next.
         </li>
         <li>
-          <strong>The world:</strong> global events and what they mean for Pakistan.
+          <strong>The world</strong> — global events and how they connect to everyday life.
         </li>
         <li>
-          <strong>Tech:</strong> AI tools, apps and tech news you can actually use, tested before we
-          recommend them.
+          <strong>Money &amp; business</strong> — prices, markets and personal finance without jargon.
         </li>
         <li>
-          <strong>Coming soon:</strong> study abroad guides, scholarships and a job portal for roles in
-          Pakistan and abroad.
+          <strong>Tech &amp; AI</strong> — new tools and ideas, and whether they are worth your time.
+        </li>
+        <li>
+          <strong>Science, health &amp; history</strong> — evidence and background, explained from the
+          ground up.
+        </li>
+        <li>
+          <strong>Life &amp; culture</strong> — trends, education, careers and the questions everyone
+          asks.
         </li>
       </ul>
+      <p>
+        Coming next: video explainers, study abroad guides and a job portal.
+      </p>
 
       <h2>How we work</h2>
       <p>

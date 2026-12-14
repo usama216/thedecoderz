@@ -129,32 +129,40 @@ export async function deletePost(id: string) {
     await getDb().delete(posts).where(eq(posts.id, id));
     updateTag(POSTS_TAG);
   }
-  redirect("/admin");
+  redirect("/admin/posts");
 }
 
 // ---- Categories ------------------------------------------------------------
 
 const categoryInput = z.object({
+  id: optionalUuid,
   name: z.string().trim().min(2, "Name is too short").max(60),
-  description: z.string().trim().max(300),
+  description: z.string().trim().max(300, "Keep it under 300 characters"),
 });
 
-export async function createCategory(_prev: FormState, formData: FormData): Promise<FormState> {
+/** Creates a topic, or renames / re-describes one. The URL (slug) never changes once created. */
+export async function saveCategory(_prev: FormState, formData: FormData): Promise<FormState> {
   const user = await requireUser();
-  if (!canManageCategories(user)) return { message: "Only editors and admins can add categories." };
+  if (!canManageCategories(user)) return { message: "Only editors and admins can manage topics." };
 
-  const parsed = categoryInput.safeParse(Object.fromEntries(formData));
+  const parsed = categoryInput.safeParse({ id: "", description: "", ...Object.fromEntries(formData) });
   if (!parsed.success) return fieldErrors(parsed.error);
+  const { id, name, description } = parsed.data;
 
-  const slug = slugify(parsed.data.name);
+  if (id) {
+    await getDb().update(categories).set({ name, description: description || null }).where(eq(categories.id, id));
+    updateTag(POSTS_TAG);
+    return { ok: true, message: `Saved “${name}”.` };
+  }
+
+  const slug = slugify(name);
+  if (!slug) return { errors: { name: "Use letters or numbers in the name" } };
   const [clash] = await getDb().select({ id: categories.id }).from(categories).where(eq(categories.slug, slug)).limit(1);
-  if (clash) return { errors: { name: "This category already exists" } };
+  if (clash) return { errors: { name: "This topic already exists" } };
 
-  await getDb()
-    .insert(categories)
-    .values({ name: parsed.data.name, slug, description: parsed.data.description || null });
+  await getDb().insert(categories).values({ name, slug, description: description || null });
   updateTag(POSTS_TAG);
-  return { ok: true, message: `Added “${parsed.data.name}”.` };
+  return { ok: true, message: `Added “${name}”.` };
 }
 
 export async function deleteCategory(id: string) {

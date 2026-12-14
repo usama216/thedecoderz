@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, ne, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, ne, sql } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { getDb, schema } from "@/db";
 import type { PostTypeValue } from "./shared";
@@ -90,7 +90,8 @@ export async function listPublishedPosts({
   type,
   limit = 50,
   excludeId,
-}: { type?: PostTypeValue; limit?: number; excludeId?: string } = {}): Promise<PostSummary[]> {
+  categorySlug,
+}: { type?: PostTypeValue; limit?: number; excludeId?: string; categorySlug?: string } = {}): Promise<PostSummary[]> {
   "use cache";
   cacheTag(POSTS_TAG);
   cacheLife("max");
@@ -100,7 +101,14 @@ export async function listPublishedPosts({
     .from(posts)
     .leftJoin(users, eq(users.id, posts.authorId))
     .leftJoin(categories, eq(categories.id, posts.categoryId))
-    .where(and(isPublished, type ? eq(posts.type, type) : undefined, excludeId ? ne(posts.id, excludeId) : undefined))
+    .where(
+      and(
+        isPublished,
+        type ? eq(posts.type, type) : undefined,
+        excludeId ? ne(posts.id, excludeId) : undefined,
+        categorySlug ? eq(categories.slug, categorySlug) : undefined,
+      ),
+    )
     .orderBy(desc(posts.publishedAt))
     .limit(limit);
 
@@ -160,4 +168,35 @@ export async function listSitemapPosts(): Promise<{ type: PostTypeValue; slug: s
     .where(isPublished)
     .orderBy(desc(posts.publishedAt));
   return rows.map((r) => ({ ...r, updatedAt: r.updatedAt.toISOString() }));
+}
+
+// ---- Topics (categories) ---------------------------------------------------
+
+export type Topic = { name: string; slug: string; description: string | null; count: number; updatedAt: string };
+
+/** Topics that have at least one published post — empty topics stay off the site. */
+export async function listTopics(): Promise<Topic[]> {
+  "use cache";
+  cacheTag(POSTS_TAG);
+  cacheLife("max");
+
+  const rows = await getDb()
+    .select({
+      name: categories.name,
+      slug: categories.slug,
+      description: categories.description,
+      count: count(posts.id),
+      updatedAt: sql<Date>`max(${posts.updatedAt})`,
+    })
+    .from(categories)
+    .innerJoin(posts, and(eq(posts.categoryId, categories.id), isPublished))
+    .groupBy(categories.id)
+    .orderBy(asc(categories.name));
+
+  return rows.map((r) => ({ ...r, count: Number(r.count), updatedAt: new Date(r.updatedAt).toISOString() }));
+}
+
+export async function getTopic(slug: string): Promise<Topic | null> {
+  const topics = await listTopics();
+  return topics.find((t) => t.slug === slug) ?? null;
 }

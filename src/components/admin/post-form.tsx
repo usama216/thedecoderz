@@ -118,13 +118,13 @@ export function PostForm({ initial, status, categories, canPublish, uploadEnable
 
   return (
     <>
-      <form onSubmit={onSubmit} className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <form onSubmit={onSubmit} className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_340px]">
         <input type="hidden" name="id" value={values.id} />
 
         {/* ---- Main column ---- */}
         <div className="min-w-0 space-y-6">
           <div className="flex items-center gap-3">
-            <Link href="/admin" className="text-sm font-semibold text-soft hover:text-accent">
+            <Link href="/admin/posts" className="text-sm font-semibold text-soft hover:text-accent">
               ← All posts
             </Link>
             {status && <StatusBadge status={status} />}
@@ -145,7 +145,7 @@ export function PostForm({ initial, status, categories, canPublish, uploadEnable
               value={values.title}
               onChange={(e) => onTitleChange(e.target.value)}
               aria-invalid={Boolean(errors.title)}
-              placeholder="Why did petrol prices go up again?"
+              placeholder="How does … actually work?"
               className={`${inputClass} text-xl font-bold`}
             />
           </Field>
@@ -271,7 +271,7 @@ export function PostForm({ initial, status, categories, canPublish, uploadEnable
         </div>
 
         {/* ---- Sidebar ---- */}
-        <aside className="space-y-6 lg:sticky lg:top-6 lg:self-start">
+        <aside className="space-y-6 xl:sticky xl:top-6 xl:self-start">
           <div className="space-y-3 rounded-3xl bg-surface p-5 ring-1 ring-line ring-inset">
             {canPublish ? (
               published ? (
@@ -380,7 +380,7 @@ export function PostForm({ initial, status, categories, canPublish, uploadEnable
                 name="coverImageAlt"
                 value={values.coverImageAlt}
                 onChange={(e) => set("coverImageAlt", e.target.value)}
-                placeholder="Cars queue at a petrol station in Lahore"
+                placeholder="What the image shows, in one sentence"
                 className={inputClass}
               />
             </Field>

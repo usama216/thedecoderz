@@ -20,26 +20,25 @@ export const siteConfig = {
   name: "The Decoderz",
   tagline: "The story behind the headline",
   /** <title> of the home page: brand + what people search for. Keep it under ~60 characters. */
-  homeTitle: "The Decoderz — Pakistan, Global & Tech News, Explained Simply",
+  homeTitle: "The Decoderz — News & Everything Explained Simply",
   /** Meta description: keep it under ~160 characters. */
   description:
-    "Pakistan, global and tech news explained simply. Clear explainers on politics, the economy, the IMF, AI tools, study abroad and jobs — beyond the headline.",
+    "The Decoderz explains the news and everything behind it in plain English — from Pakistan and the world to tech, money, science and everyday life.",
   keywords: [
     "The Decoderz",
-    "Pakistan news",
+    "explained simply",
+    "news explained",
+    "explainers",
     "Pakistan news in English",
-    "Pakistan news explained",
-    "Pakistan current affairs",
-    "Pakistan economy",
-    "IMF Pakistan",
     "world news explained",
-    "tech news Pakistan",
-    "AI tools",
-    "study abroad from Pakistan",
-    "scholarships for Pakistani students",
-    "jobs in Pakistan",
+    "current affairs explained",
+    "tech explained",
+    "science explained",
+    "money explained",
+    "fact check",
+    "myth vs fact",
   ],
-  pillarsLine: "PAKISTAN · GLOBAL · TECH",
+  pillarsLine: "NEWS · EXPLAINERS · EVERYTHING",
   url: resolveSiteUrl(),
   /**
    * Public contact address, e.g. contact@thedecoderz.com (Hostinger email).
@@ -66,7 +65,7 @@ export const socialLinks: SocialLink[] = [
 export const navLinks = [
   { label: "News", href: "/news" },
   { label: "Blog", href: "/blog" },
-  { label: "Perspectives", href: "/#perspectives" },
+  { label: "Topics", href: "/topics" },
   { label: "About", href: "/about" },
   { label: "FAQ", href: "/#faq" },
 ] as const;

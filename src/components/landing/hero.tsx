@@ -21,14 +21,14 @@ export function Hero() {
         </h1>
 
         <p className="mt-8 max-w-xl text-lg leading-relaxed text-soft sm:text-xl">
-          Pakistan, global and tech news, explained in plain English. We go past the headline to tell
-          you what happened, why it matters and what it means for you.
+          The news, and everything behind it, explained in plain English. Whatever the story, we
+          tell you what happened, why it matters and what it means for you.
         </p>
 
         <div className="mt-10 flex flex-wrap items-center gap-4">
-          <ButtonLink href="/#follow">Follow us</ButtonLink>
-          <ButtonLink href="/#platform" variant="ghost">
-            What&apos;s coming →
+          <ButtonLink href="/news">Read the latest</ButtonLink>
+          <ButtonLink href="/topics" variant="ghost">
+            Browse topics →
           </ButtonLink>
         </div>
 
@@ -37,7 +37,7 @@ export function Hero() {
             <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-60 motion-reduce:animate-none" />
             <span className="relative inline-flex size-2.5 rounded-full bg-accent" />
           </span>
-          FIRST EPISODE · IN THE EDIT ROOM
+          NEW EXPLAINERS · EVERY WEEK
         </p>
       </Container>
     </section>

@@ -2,10 +2,10 @@ import { PostListing } from "@/components/posts/post-listing";
 import { pageMetadata } from "@/lib/seo/metadata";
 
 const intro =
-  "Long-form explainers on Pakistan's economy, politics, technology, AI tools and studying abroad — written to be understood.";
+  "In-depth explainers on anything worth understanding — politics, money, technology, science, health, history and everyday life. Written to be understood.";
 
 export const metadata = pageMetadata({
-  title: "Blog — Explainers on Pakistan, Tech & Study Abroad",
+  title: "Blog — In-Depth Explainers on Everything",
   description: intro,
   path: "/blog",
 });

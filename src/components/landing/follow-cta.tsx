@@ -14,12 +14,12 @@ export function FollowCta() {
             className="pointer-events-none absolute -right-16 -bottom-24 h-[420px] w-auto opacity-60"
           />
           <div className="relative max-w-2xl">
-            <p className="font-mono text-xs font-medium tracking-[0.2em]">FIRST EPISODE · COMING SOON</p>
+            <p className="font-mono text-xs font-medium tracking-[0.2em]">FOLLOW THE DECODERZ</p>
             <h2 className="mt-4 text-5xl leading-[0.95] font-extrabold tracking-[-0.045em] sm:text-7xl">
-              Something new is coming.
+              Never miss the full story.
             </h2>
             <p className="mt-6 text-lg leading-relaxed font-medium text-ink/80 sm:text-xl">
-              Follow us and turn on notifications so you don&apos;t miss the first episode.
+              Short explainers, Myth vs Fact and the stories behind the headlines — every week, wherever you scroll.
             </p>
 
             <ul className="mt-10 flex flex-wrap gap-3">

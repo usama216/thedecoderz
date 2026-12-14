@@ -19,14 +19,14 @@ export const platformSections: PlatformSection[] = [
     slug: "news",
     title: "News",
     description:
-      "The day's most important stories from Pakistan and the world, in plain English — the full story, not just the headline.",
+      "The day's most important stories, in plain English — the full story, not just the headline.",
     status: "live",
   },
   {
     slug: "blog",
     title: "Blog",
     description:
-      "Long-form explainers that make the economy, politics and technology easy to understand.",
+      "In-depth explainers that make anything — from politics and money to science and tech — easy to understand.",
     status: "live",
   },
   {
@@ -45,7 +45,7 @@ export const platformSections: PlatformSection[] = [
   {
     slug: "tech-tools",
     title: "Tech Tools",
-    description: "AI tools and apps that actually save you time, tested before we recommend them.",
+    description: "Tools and apps that actually save you time, tested before we recommend them.",
     status: "coming-soon",
   },
   {

@@ -2,10 +2,10 @@ import { PostListing } from "@/components/posts/post-listing";
 import { pageMetadata } from "@/lib/seo/metadata";
 
 const intro =
-  "The latest news from Pakistan and the world, explained in plain English — what happened, why it matters and what it means for you.";
+  "The latest news from Pakistan and around the world, explained in plain English — what happened, why it matters and what it means for you.";
 
 export const metadata = pageMetadata({
-  title: "News — Pakistan & World News Explained",
+  title: "News Explained — Latest Stories in Plain English",
   description: intro,
   path: "/news",
 });

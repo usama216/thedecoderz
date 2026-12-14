@@ -1,14 +1,14 @@
 import { Container, Eyebrow } from "@/components/ui/primitives";
 
 const questions = [
-  "Why did petrol prices go up again?",
-  "Is this viral story actually true?",
-  "Will AI take my job?",
-  "Where is the rupee heading?",
-  "How do global conflicts affect Pakistan?",
-  "Why is my electricity bill so high?",
-  "Which apps are actually worth using?",
-  "What is the right way to study abroad?",
+  "What actually happened?",
+  "Is this viral story true?",
+  "Why does this keep happening?",
+  "How does it really work?",
+  "What does this mean for me?",
+  "Who decided this, and why?",
+  "Will AI change my job?",
+  "What is everyone talking about?",
 ];
 
 export function Questions() {

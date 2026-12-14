@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
-import { and, eq, gt } from "drizzle-orm";
+import { and, eq, gt, ne } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
@@ -46,6 +46,15 @@ export async function deleteSession() {
   jar.delete(COOKIE_NAME);
 }
 
+/** Signs the user out everywhere except this browser (after a password change). */
+export async function deleteOtherSessions(userId: string) {
+  const token = (await cookies()).get(COOKIE_NAME)?.value;
+  const { sessions } = schema;
+  await getDb()
+    .delete(sessions)
+    .where(and(eq(sessions.userId, userId), token ? ne(sessions.id, hashToken(token)) : undefined));
+}
+
 /** The logged-in user, or null. Cached per request. */
 export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
   const token = (await cookies()).get(COOKIE_NAME)?.value;
@@ -70,7 +79,7 @@ export async function requireUser(): Promise<SessionUser> {
 }
 
 // ---- Permissions -----------------------------------------------------------
-// admin, editor: everything. author: own posts only, cannot publish.
+// admin: everything, incl. the team. editor: all content. author: own posts only, cannot publish.
 
 export const canPublish = (user: SessionUser) => user.role !== "author";
 
@@ -78,3 +87,5 @@ export const canEditPost = (user: SessionUser, post: { authorId: string | null }
   user.role !== "author" || post.authorId === user.id;
 
 export const canManageCategories = (user: SessionUser) => user.role !== "author";
+
+export const canManageTeam = (user: SessionUser) => user.role === "admin";

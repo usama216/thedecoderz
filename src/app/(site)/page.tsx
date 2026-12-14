@@ -4,7 +4,7 @@ import { FollowCta } from "@/components/landing/follow-cta";
 import { Formats } from "@/components/landing/formats";
 import { Hero } from "@/components/landing/hero";
 import { LatestPosts } from "@/components/landing/latest-posts";
-import { Pillars } from "@/components/landing/pillars";
+import { Topics } from "@/components/landing/topics";
 import { PlatformRoadmap } from "@/components/landing/platform-roadmap";
 import { Questions } from "@/components/landing/questions";
 import { Standards } from "@/components/landing/standards";
@@ -20,7 +20,7 @@ export default function HomePage() {
       <JsonLd data={faqSchema(faqs)} />
       <Hero />
       <LatestPosts />
-      <Pillars />
+      <Topics />
       <Questions />
       <Formats />
       <About />
