@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+/*
+ * The Decoderz brand tokens — taken from the "Option A — The Lens" logo
+ * and the launch posts. Use these names in classes (bg-ink, text-paper,
+ * text-accent, border-line ...) instead of raw hex values.
+ */
+@theme {
+  --color-ink: #0c0d12; /* page background */
+  --color-surface: #16181f; /* cards */
+  --color-line: #262833; /* card borders, dividers */
+  --color-ghost: #14161d; /* big faded lens in backgrounds */
+  --color-paper: #f4efe6; /* main text, logo D */
+  --color-soft: #b9b6ae; /* body copy */
+  --color-muted: #9a9ca8; /* labels, mono tags */
+  --color-accent: #ff5a2c; /* brand orange */
+  --color-accent-hover: #ff8a66;
+  --color-accent-deep: #d93a10;
+  --color-pakistan: #19c37d; /* pillar 01 */
+  --color-global: #f2b33d; /* pillar 02 */
+  --color-tech: #ff5a2c; /* pillar 03 */
+
+  --font-display: var(--font-bricolage), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-display);
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

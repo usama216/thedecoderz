@@ -1,0 +1,139 @@
+# The Decoderz — Architecture & Roadmap
+
+Yeh document batata hai ke website kaise bani hai aur aage kaise barhegi.
+Har naya feature isi plan ke andar fit hona chahiye.
+
+## Stack
+
+| Hissa | Choice | Kyun |
+|---|---|---|
+| Frontend + Backend | **Next.js (App Router), TypeScript** — ek hi app | Pages, API (Route Handlers) aur Server Actions ek jagah; Vercel pe zero-config deploy |
+| Styling | Tailwind CSS v4, brand tokens `src/app/globals.css` mein | Har page automatically theme pe rahega |
+| Hosting | **Vercel** | Preview deploy har branch pe, CDN, ISR |
+| Database | **PostgreSQL on AWS RDS** (+ RDS Proxy) | Relational data: posts, categories, jobs, users |
+| ORM | Drizzle ORM (ya Prisma) + migrations | Type-safe queries, serverless-friendly |
+| Media (images) | AWS S3 + CloudFront | AWS pehle se use ho raha hai; DB mein sirf URL |
+| Auth (admin panel) | Auth.js (NextAuth) — roles: admin, editor, author | Sirf team login karegi shuru mein |
+| Domain | Hostinger pe kharida, DNS Vercel ki taraf point | — |
+
+Abhi alag backend server ki zaroorat **nahi**. Next.js ke Route Handlers (`src/app/api/...`)
+aur Server Actions hi backend hain. Alag API service tab banayein jab mobile app ya
+koi doosra client aaye.
+
+## Folder structure
+
+```
+src/
+  app/
+    layout.tsx            Root: fonts, metadata, <html>
+    globals.css           Brand tokens (colors, fonts)
+    icon.svg              Favicon (Lens mark)
+    (site)/               Public website — header + footer shell
+      page.tsx            Landing page  ← abhi yahan hain
+      news/               (Phase 1)
+      blog/               (Phase 1)
+      study-abroad/       (Phase 2)
+      jobs/               (Phase 3)
+    (admin)/admin/        Team ka dashboard: posts likhna, publish karna (Phase 1)
+    api/                  Route Handlers: webhooks, uploads, public API
+  components/
+    brand/                Logo, Lens mark, pillar icons
+    ui/                   Container, Card, ButtonLink, Eyebrow …
+    layout/               Header, footer
+    landing/              Landing page ke sections
+    <feature>/            Har feature ke apne components (news/, jobs/ …)
+  config/
+    site.ts               Naam, tagline, social links, nav
+    sections.ts           Platform sections + status (live / coming-soon)
+  db/                     (Phase 1) schema, client, migrations
+  lib/                    (Phase 1) auth, s3 upload, helpers
+```
+
+Rule: **page sirf data laata hai aur components jorta hai.** Database queries `src/db/` ya
+feature ke `queries.ts` mein; UI `components/` mein.
+
+## Data model (Phase 1 se shuru)
+
+News, blog aur study-abroad articles **ek hi `posts` table** mein, `type` column ke saath.
+Is se editor, SEO, tags aur search ek dafa bante hain aur har section use karta hai.
+
+```
+users        id, name, email, role (admin|editor|author), avatar_url
+posts        id, type (news|blog|study_abroad|tech), title, slug (unique), excerpt,
+             body (rich text JSON / MDX), cover_image_url, status (draft|published),
+             author_id → users, published_at, updated_at, seo_title, seo_description
+categories   id, name, slug, type
+post_categories  post_id, category_id
+tags / post_tags (same pattern)
+
+-- Phase 2 (Study Abroad ka structured data)
+countries     id, name, slug, flag
+scholarships  id, title, country_id, level, deadline, link, funding, post_id (optional)
+
+-- Phase 3 (Job portal)
+companies     id, name, logo_url, website
+jobs          id, title, slug, company_id, location, country, remote, type,
+              salary_min, salary_max, apply_url, deadline, status, published_at
+```
+
+## Roadmap
+
+- **Phase 0 — Existence (ho gaya):** static landing page, Vercel deploy, domain connect.
+- **Phase 1 — Publishing:** RDS + Drizzle, Auth.js admin login, `(admin)` dashboard,
+  rich-text editor (Tiptap), S3 image upload, `/news` aur `/blog` (list + detail pages),
+  sitemap.xml, har post ki OG image, publish pe cache revalidate.
+- **Phase 2 — Study Abroad:** guides (posts) + countries/scholarships filters, deadlines.
+- **Phase 3 — Job Portal:** jobs list, filters (country, remote, type), job detail,
+  admin se post. Baad mein: employer accounts, applications.
+- **Phase 4 — Growth:** newsletter, search (pehle Postgres full-text), comments,
+  analytics, Tech Tools directory.
+
+Naya section launch karna ho to: route banayein `src/app/(site)/<slug>/`, phir
+`src/config/sections.ts` mein us ka status `"live"` kar dein. Landing page khud update ho jayega.
+
+## SEO
+
+Jo already bana hua hai:
+
+| Cheez | File |
+|---|---|
+| Title, description, robots, Open Graph, Twitter tags | `src/app/layout.tsx`, `src/config/site.ts` |
+| Har page ka canonical + share card | `src/lib/seo/metadata.ts` → `pageMetadata()` |
+| Structured data (NewsMediaOrganization + WebSite) | `src/lib/seo/json-ld.tsx` |
+| Share image 1200×630 | `src/app/opengraph-image.tsx` |
+| robots.txt (preview deploys pe noindex) | `src/app/robots.ts` |
+| sitemap.xml (home + live sections) | `src/app/sitemap.ts` |
+| Favicon, Apple icon, manifest, logo.png | `src/app/icon.svg`, `apple-icon.tsx`, `manifest.ts`, `public/logo.png` |
+
+Har naye page ke liye rules:
+- `export const metadata = pageMetadata({ title, description, path })`, ya dynamic pages mein `generateMetadata` se.
+  Kabhi canonical root layout mein na daalein.
+- Page pe ek hi `<h1>`; sections `<h2>`; images pe `alt`; `next/image` use karein.
+- Slug English/Roman Urdu mein, chhota aur keyword wala: `/news/petrol-price-increase-explained`.
+- Post pages pe `NewsArticle` / `BlogPosting` JSON-LD (headline, image, datePublished,
+  dateModified, author → author page). Author pages aur About / Contact / Editorial Policy
+  pages banayein — Google News aur trust (E-E-A-T) ke liye zaroori.
+- Har publish pe sitemap mein post jaye; posts zyada hon to Google News sitemap alag.
+- Breadcrumbs (`BreadcrumbList` JSON-LD) category pages pe.
+
+## Deploy & infra notes
+
+### Vercel
+1. GitHub repo Vercel se import karein → framework Next.js auto-detect hoga.
+2. Environment variables: `.env.example` dekhein. `NEXT_PUBLIC_SITE_URL` = asal domain.
+3. Settings → Functions → Region ko RDS ke **same AWS region** pe rakhein
+   (Pakistan ke liye aam taur pe `ap-south-1` Mumbai = Vercel `bom1`). Warna har query slow hogi.
+
+### Domain (Hostinger → Vercel)
+Vercel project → Settings → Domains mein domain add karein; Vercel jo DNS records dikhaye
+(aam taur pe apex ke liye `A` record aur `www` ke liye `CNAME`) wohi Hostinger ke
+DNS Zone Editor mein daal dein. SSL Vercel khud deta hai.
+
+### AWS RDS + Vercel — dhyan dein
+- **Connections:** Vercel functions serverless hain; har request naya connection khol sakti hai.
+  **RDS Proxy** use karein (ya chhoti pool size) taake DB connections khatam na hon.
+- **Network access:** Vercel functions ki IP fixed nahi hoti. Options:
+  1. Vercel ka static IP / Secure Compute feature (paid plan) → RDS security group sirf un IPs ko allow kare. *Behtar.*
+  2. RDS publicly accessible + SSL lazmi + strong password + sirf app ka limited-permission DB user. Shuru ke liye chal jata hai, lekin risk zyada hai.
+- Backups (automated snapshots) on rakhein; production aur development ke liye alag database.
+- Secrets sirf Vercel env vars mein — kabhi git mein nahi.
