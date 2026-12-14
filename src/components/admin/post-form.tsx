@@ -231,7 +231,7 @@ export function PostForm({ initial, status, categories, canPublish, uploadEnable
                 {values.content.trim() ? values.content.trim().split(/\s+/).length : 0} words · {readingMinutes(values.content)} min read
               </span>
             </div>
-            <div className="overflow-hidden rounded-xl ring-1 ring-line ring-inset">
+            <div className="overflow-hidden rounded-xl border border-line transition-colors focus-within:border-accent">
               <div className="flex flex-wrap items-center gap-1 border-b border-line bg-surface px-2 py-2">
                 {(["write", "preview"] as const).map((t) => (
                   <button

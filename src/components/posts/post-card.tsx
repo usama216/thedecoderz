@@ -16,7 +16,7 @@ export function PostMeta({ post }: { post: Pick<PostSummary, "publishedAt" | "re
 export function PostCard({ post, showType = false }: { post: PostSummary; showType?: boolean }) {
   const label = showType ? postTypeLabels[post.type] : (post.category?.name ?? postTypeLabels[post.type]);
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-3xl bg-surface ring-1 ring-line ring-inset transition-transform duration-300 hover:-translate-y-1">
+    <article className="group relative flex flex-col overflow-hidden rounded-3xl border border-line bg-surface transition-transform duration-300 hover:-translate-y-1">
       <CoverImage
         src={post.coverImageUrl}
         alt={post.coverImageAlt}
