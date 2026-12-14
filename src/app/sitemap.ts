@@ -1,14 +1,17 @@
 import type { MetadataRoute } from "next";
 import { platformSections } from "@/config/sections";
 import { siteConfig, staticPages } from "@/config/site";
+import { listSitemapPosts } from "@/lib/posts/queries";
+import { postPath } from "@/lib/posts/shared";
 
 /**
- * Home + every section marked "live" in config/sections.ts.
- * Phase 1: also add each published post here (from the database), with its
- * updated_at as lastModified. Once posts pass a few thousand, split this
- * with generateSitemaps and add a separate Google News sitemap.
+ * Home + live sections + static pages + every published post.
+ * Cached and refreshed whenever a post is saved (POSTS_TAG).
+ * Past ~40,000 posts, split it with generateSitemaps.
  */
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const posts = await listSitemapPosts();
+
   const liveSections = platformSections
     .filter((section) => section.status === "live")
     .map((section) => ({
@@ -20,8 +23,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const pages = staticPages.map((page) => ({
     url: `${siteConfig.url}${page.href}`,
     changeFrequency: "monthly" as const,
-    priority: 0.5,
+    priority: 0.4,
   }));
 
-  return [{ url: siteConfig.url, changeFrequency: "daily", priority: 1 }, ...liveSections, ...pages];
+  const articles = posts.map((post) => ({
+    url: `${siteConfig.url}${postPath(post.type, post.slug)}`,
+    lastModified: post.updatedAt,
+    changeFrequency: "weekly" as const,
+    priority: 0.7,
+  }));
+
+  return [{ url: siteConfig.url, changeFrequency: "daily", priority: 1 }, ...liveSections, ...articles, ...pages];
 }

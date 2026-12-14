@@ -20,14 +20,14 @@ export const platformSections: PlatformSection[] = [
     title: "News",
     description:
       "The day's most important stories from Pakistan and the world, in plain English — the full story, not just the headline.",
-    status: "coming-soon",
+    status: "live",
   },
   {
     slug: "blog",
     title: "Blog",
     description:
       "Long-form explainers that make the economy, politics and technology easy to understand.",
-    status: "coming-soon",
+    status: "live",
   },
   {
     slug: "study-abroad",

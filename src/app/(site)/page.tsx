@@ -3,6 +3,7 @@ import { Faq, faqs } from "@/components/landing/faq";
 import { FollowCta } from "@/components/landing/follow-cta";
 import { Formats } from "@/components/landing/formats";
 import { Hero } from "@/components/landing/hero";
+import { LatestPosts } from "@/components/landing/latest-posts";
 import { Pillars } from "@/components/landing/pillars";
 import { PlatformRoadmap } from "@/components/landing/platform-roadmap";
 import { Questions } from "@/components/landing/questions";
@@ -18,6 +19,7 @@ export default function HomePage() {
       <JsonLd data={siteSchema()} />
       <JsonLd data={faqSchema(faqs)} />
       <Hero />
+      <LatestPosts />
       <Pillars />
       <Questions />
       <Formats />

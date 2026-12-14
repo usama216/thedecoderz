@@ -10,10 +10,10 @@ Har naya feature isi plan ke andar fit hona chahiye.
 | Frontend + Backend | **Next.js (App Router), TypeScript** — ek hi app | Pages, API (Route Handlers) aur Server Actions ek jagah; Vercel pe zero-config deploy |
 | Styling | Tailwind CSS v4, brand tokens `src/app/globals.css` mein | Har page automatically theme pe rahega |
 | Hosting | **Vercel** | Preview deploy har branch pe, CDN, ISR |
-| Database | **PostgreSQL on AWS RDS** (+ RDS Proxy) | Relational data: posts, categories, jobs, users |
-| ORM | Drizzle ORM (ya Prisma) + migrations | Type-safe queries, serverless-friendly |
-| Media (images) | AWS S3 + CloudFront | AWS pehle se use ho raha hai; DB mein sirf URL |
-| Auth (admin panel) | Auth.js (NextAuth) — roles: admin, editor, author | Sirf team login karegi shuru mein |
+| Database | **PostgreSQL on AWS RDS** (ap-southeast-2, khidmathomecare wala instance, alag `thedecoderz` database + alag user) | Relational data: posts, categories, jobs, users |
+| ORM | Drizzle ORM + node-postgres, migrations `drizzle/` mein | Type-safe queries, serverless-friendly |
+| Media (images) | AWS S3 (browser se seedha presigned upload) | DB mein sirf URL |
+| Auth (admin panel) | Apna chhota session system (DB sessions, httpOnly cookie, scrypt) — roles: admin, editor, author | Sirf team login karegi; koi external service nahi |
 | Domain | Hostinger pe kharida, DNS Vercel ki taraf point | — |
 
 Abhi alag backend server ki zaroorat **nahi**. Next.js ke Route Handlers (`src/app/api/...`)
@@ -79,9 +79,11 @@ jobs          id, title, slug, company_id, location, country, remote, type,
 ## Roadmap
 
 - **Phase 0 — Existence (ho gaya):** static landing page, Vercel deploy, domain connect.
-- **Phase 1 — Publishing:** RDS + Drizzle, Auth.js admin login, `(admin)` dashboard,
-  rich-text editor (Tiptap), S3 image upload, `/news` aur `/blog` (list + detail pages),
-  sitemap.xml, har post ki OG image, publish pe cache revalidate.
+- **Phase 1 — Publishing (ho gaya):** RDS + Drizzle, admin login, `/admin` dashboard,
+  Markdown editor (preview ke saath), S3 image upload, categories, `/news` aur `/blog`
+  (list + detail pages), NewsArticle/BlogPosting schema, sitemap mein posts,
+  publish/edit/unpublish pe cache foran update (`updateTag`).
+  Baad mein: author pages, har post ki apni OG image, category pages.
 - **Phase 2 — Study Abroad:** guides (posts) + countries/scholarships filters, deadlines.
 - **Phase 3 — Job Portal:** jobs list, filters (country, remote, type), job detail,
   admin se post. Baad mein: employer accounts, applications.
@@ -124,13 +126,27 @@ Har naye page ke liye rules:
 - Har publish pe sitemap mein post jaye; posts zyada hon to Google News sitemap alag.
 - Breadcrumbs (`BreadcrumbList` JSON-LD) category pages pe.
 
+## Database & admin — commands
+
+| Kaam | Command |
+|---|---|
+| Local Postgres (PGlite, port 5433) | `npm run db:local` |
+| Schema badla → migration banayein | `npm run db:generate` |
+| Migrations chalayein (`.env.local` ka `DATABASE_URL`) | `npm run db:migrate` |
+| Admin banayein / password reset | `ADMIN_EMAIL`, `ADMIN_NAME`, `ADMIN_PASSWORD` set karke `npm run admin:create` |
+
+Roles: **admin** (sab kuch), **editor** (sab posts publish/edit, categories), **author**
+(sirf apne drafts; publish nahi kar sakta).
+
 ## Deploy & infra notes
 
 ### Vercel
 1. GitHub repo Vercel se import karein → framework Next.js auto-detect hoga.
 2. Environment variables: `.env.example` dekhein. `NEXT_PUBLIC_SITE_URL` = asal domain.
-3. Settings → Functions → Region ko RDS ke **same AWS region** pe rakhein
-   (Pakistan ke liye aam taur pe `ap-south-1` Mumbai = Vercel `bom1`). Warna har query slow hogi.
+3. Settings → Functions → Region ko RDS ke **same AWS region** pe rakhein:
+   RDS `ap-southeast-2` (Sydney) = Vercel **`syd1`**. Pages cache se serve hote hain, is liye
+   visitors ke liye region ka asar kam hai; admin aur publish ke liye zaroori hai.
+4. `DATABASE_URL` deploy se **pehle** set ho — build published posts DB se parhta hai.
 
 ### Domain (Hostinger → Vercel)
 Vercel project → Settings → Domains mein domain add karein; Vercel jo DNS records dikhaye
@@ -138,8 +154,9 @@ Vercel project → Settings → Domains mein domain add karein; Vercel jo DNS re
 DNS Zone Editor mein daal dein. SSL Vercel khud deta hai.
 
 ### AWS RDS + Vercel — dhyan dein
-- **Connections:** Vercel functions serverless hain; har request naya connection khol sakti hai.
-  **RDS Proxy** use karein (ya chhoti pool size) taake DB connections khatam na hon.
+- **Connections:** Vercel functions serverless hain. Pool chhota hai (max 3) aur Vercel
+  `attachDatabasePool` se idle connections band karta hai. Content zyada tar cache se aata hai,
+  is liye RDS Proxy (~$20+/mahina) ki zaroorat nahi.
 - **Network access:** Vercel functions ki IP fixed nahi hoti. Options:
   1. Vercel ka static IP / Secure Compute feature (paid plan) → RDS security group sirf un IPs ko allow kare. *Behtar.*
   2. RDS publicly accessible + SSL lazmi + strong password + sirf app ka limited-permission DB user. Shuru ke liye chal jata hai, lekin risk zyada hai.

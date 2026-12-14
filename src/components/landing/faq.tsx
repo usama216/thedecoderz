@@ -15,7 +15,7 @@ export const faqs = [
   },
   {
     q: "Will you post study abroad guides and job listings?",
-    a: "Yes. Study abroad guides, scholarships and a job portal for roles in Pakistan and abroad are on the way, along with a news section and a blog.",
+    a: "Yes. Our News and Blog sections are live now, and study abroad guides, scholarships and a job portal for roles in Pakistan and abroad are on the way.",
   },
   {
     q: "How do you make sure your content is accurate?",

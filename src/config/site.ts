@@ -64,10 +64,10 @@ export const socialLinks: SocialLink[] = [
 ];
 
 export const navLinks = [
+  { label: "News", href: "/news" },
+  { label: "Blog", href: "/blog" },
   { label: "Perspectives", href: "/#perspectives" },
-  { label: "Formats", href: "/#formats" },
   { label: "About", href: "/about" },
-  { label: "Platform", href: "/#platform" },
   { label: "FAQ", href: "/#faq" },
 ] as const;
 

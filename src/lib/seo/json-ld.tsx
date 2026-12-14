@@ -87,3 +87,71 @@ export function breadcrumbSchema(items: { name: string; path: string }[]) {
     })),
   };
 }
+
+const absolute = (path: string) => (path.startsWith("http") ? path : `${siteConfig.url}${path}`);
+
+/** CollectionPage + ItemList for section index pages (/news, /blog). */
+export function collectionSchema({
+  name,
+  description,
+  path,
+  items,
+}: {
+  name: string;
+  description: string;
+  path: string;
+  items: { name: string; path: string }[];
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name,
+    description,
+    url: absolute(path),
+    isPartOf: { "@id": websiteId },
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: items.map((item, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        url: absolute(item.path),
+        name: item.name,
+      })),
+    },
+  };
+}
+
+/** NewsArticle (news) or BlogPosting (blog) for a single post page. */
+export function articleSchema(post: {
+  type: "news" | "blog";
+  title: string;
+  description: string;
+  path: string;
+  image: string | null;
+  publishedAt: string;
+  updatedAt: string;
+  author: string | null;
+  section?: string;
+  wordCount: number;
+}) {
+  const url = absolute(post.path);
+  return {
+    "@context": "https://schema.org",
+    "@type": post.type === "news" ? "NewsArticle" : "BlogPosting",
+    headline: post.title.slice(0, 110),
+    description: post.description,
+    url,
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    image: [post.image ? absolute(post.image) : `${siteConfig.url}/opengraph-image`],
+    datePublished: post.publishedAt,
+    dateModified: post.updatedAt,
+    author: post.author
+      ? { "@type": "Person", name: post.author, url: `${siteConfig.url}/about` }
+      : { "@id": organizationId },
+    publisher: { "@id": organizationId },
+    isPartOf: { "@id": websiteId },
+    ...(post.section ? { articleSection: post.section } : {}),
+    wordCount: post.wordCount,
+    inLanguage: "en",
+  };
+}
