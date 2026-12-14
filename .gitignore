@@ -23,6 +23,8 @@
 # misc
 .DS_Store
 *.pem
+# Public AWS RDS CA bundle (not a secret) — needed on Vercel for SSL to the database
+!certs/rds-global-bundle.pem
 
 # debug
 npm-debug.log*
