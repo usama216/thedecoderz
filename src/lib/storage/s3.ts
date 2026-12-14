@@ -2,6 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { readS3Env, s3EnvProblem } from "./s3-env";
 
 /**
  * Image uploads go straight from the browser to S3 with a short-lived
@@ -21,15 +22,18 @@ export const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "im
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
 function config() {
-  const { S3_REGION, S3_BUCKET, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY, S3_PUBLIC_URL } = process.env;
-  if (!S3_REGION || !S3_BUCKET || !S3_ACCESS_KEY_ID || !S3_SECRET_ACCESS_KEY) return null;
+  const env = readS3Env();
+  if (!env.region || !env.bucket || !env.accessKeyId || !env.secretAccessKey) return null;
   return {
-    region: S3_REGION,
-    bucket: S3_BUCKET,
-    credentials: { accessKeyId: S3_ACCESS_KEY_ID, secretAccessKey: S3_SECRET_ACCESS_KEY },
-    publicUrl: (S3_PUBLIC_URL || `https://${S3_BUCKET}.s3.${S3_REGION}.amazonaws.com`).replace(/\/$/, ""),
+    region: env.region,
+    bucket: env.bucket,
+    credentials: { accessKeyId: env.accessKeyId, secretAccessKey: env.secretAccessKey },
+    publicUrl: env.publicUrl || `https://${env.bucket}.s3.${env.region}.amazonaws.com`,
   };
 }
+
+/** Why uploads cannot work with the current settings (shown to admins), or null. */
+export const uploadConfigProblem = () => s3EnvProblem();
 
 export const isUploadConfigured = () => config() !== null;
 

@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getDb, schema } from "@/db";
 import { canEditPost, canManageCategories, canPublish, requireUser } from "@/lib/auth/session";
-import { ALLOWED_IMAGE_TYPES, createImageUpload, isUploadConfigured, MAX_IMAGE_BYTES } from "@/lib/storage/s3";
+import { ALLOWED_IMAGE_TYPES, createImageUpload, isUploadConfigured, MAX_IMAGE_BYTES, uploadConfigProblem } from "@/lib/storage/s3";
 import { getPostForEdit } from "./admin-queries";
 import { POSTS_TAG } from "./queries";
 import { cleanFaqs, cleanSources, cleanTakeaways, EXTRA_LIMITS, POST_TYPES, SEO_LIMITS, slugify } from "./shared";
@@ -222,11 +222,14 @@ export async function requestImageUpload(file: { name: string; type: string; siz
     return { error: "Use a JPG, PNG, WebP, AVIF or GIF image." };
   }
   if (file.size > MAX_IMAGE_BYTES) return { error: "Images must be 5 MB or smaller." };
+  const problem = uploadConfigProblem();
+  if (problem) return { error: `Upload settings need fixing in Vercel: ${problem}` };
 
   try {
     return await createImageUpload(file.name, file.type);
   } catch (error) {
     console.error("Image upload URL failed", error);
-    return { error: "Could not start the upload. Try again." };
+    const reason = error instanceof Error ? error.message : String(error);
+    return { error: `Could not start the upload: ${reason}` };
   }
 }

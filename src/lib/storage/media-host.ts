@@ -1,3 +1,5 @@
+import { readS3Env } from "./s3-env";
+
 /**
  * Hostname that serves uploaded images (S3 bucket or CloudFront). Images on
  * this host go through Next.js image optimisation; images from anywhere else
@@ -5,8 +7,8 @@
  * Used by next.config.ts and by the image components.
  */
 export function mediaHostname(): string | null {
-  const { S3_PUBLIC_URL, S3_BUCKET, S3_REGION } = process.env;
-  const url = S3_PUBLIC_URL || (S3_BUCKET && S3_REGION ? `https://${S3_BUCKET}.s3.${S3_REGION}.amazonaws.com` : "");
+  const { publicUrl, bucket, region } = readS3Env();
+  const url = publicUrl || (bucket && region ? `https://${bucket}.s3.${region}.amazonaws.com` : "");
   if (!url) return null;
   try {
     return new URL(url).hostname;
