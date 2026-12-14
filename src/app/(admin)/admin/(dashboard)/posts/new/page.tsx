@@ -24,6 +24,10 @@ export default async function NewPostPage({ searchParams }: PageProps<"/admin/po
         categoryId: "",
         seoTitle: "",
         seoDescription: "",
+        focusKeyword: "",
+        keyTakeaways: [],
+        faqs: [],
+        sources: [],
       }}
       status={null}
       categories={categories}

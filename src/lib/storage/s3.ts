@@ -10,7 +10,12 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
  * Env (names avoid AWS_*, which Vercel reserves):
  *   S3_REGION, S3_BUCKET, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY
  *   S3_PUBLIC_URL (optional) — CloudFront or bucket URL that serves the files.
+ *
+ * Every file goes under the "thedecoderz/" folder, so the bucket can be shared
+ * with other projects (khidmathomecare) without their files ever mixing.
  */
+
+const KEY_PREFIX = "thedecoderz/";
 
 export const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif"] as const;
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -49,7 +54,7 @@ export async function createImageUpload(fileName: string, contentType: string) {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "")
     .slice(0, 40);
-  const key = `uploads/${now.getUTCFullYear()}/${String(now.getUTCMonth() + 1).padStart(2, "0")}/${randomUUID()}-${base || "image"}.${ext}`;
+  const key = `${KEY_PREFIX}uploads/${now.getUTCFullYear()}/${String(now.getUTCMonth() + 1).padStart(2, "0")}/${randomUUID()}-${base || "image"}.${ext}`;
 
   const cacheControl = "public, max-age=31536000, immutable";
   const uploadUrl = await getSignedUrl(

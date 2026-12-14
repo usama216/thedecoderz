@@ -133,6 +133,8 @@ export function articleSchema(post: {
   author: string | null;
   section?: string;
   wordCount: number;
+  keywords?: string[];
+  citations?: { title: string; url: string }[];
 }) {
   const url = absolute(post.path);
   return {
@@ -152,6 +154,10 @@ export function articleSchema(post: {
     isPartOf: { "@id": websiteId },
     ...(post.section ? { articleSection: post.section } : {}),
     wordCount: post.wordCount,
+    ...(post.keywords?.length ? { keywords: post.keywords.join(", ") } : {}),
+    ...(post.citations?.length
+      ? { citation: post.citations.map((c) => ({ "@type": "CreativeWork", name: c.title, url: c.url })) }
+      : {}),
     inLanguage: "en",
   };
 }

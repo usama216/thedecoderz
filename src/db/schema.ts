@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { index, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { index, jsonb, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 /**
  * Database schema. After changing this file run `npm run db:generate` to create
@@ -68,6 +68,14 @@ export const posts = pgTable(
     authorId: uuid("author_id").references(() => users.id, { onDelete: "set null" }),
     seoTitle: text("seo_title"),
     seoDescription: text("seo_description"),
+    /** The one search phrase this post should rank for. Editor-only (drives the SEO checklist). */
+    focusKeyword: text("focus_keyword"),
+    /** 3–5 one-line points shown at the top of the article. */
+    keyTakeaways: jsonb("key_takeaways").$type<string[]>().notNull().default([]),
+    /** Shown under the article and as FAQPage structured data. */
+    faqs: jsonb("faqs").$type<{ q: string; a: string }[]>().notNull().default([]),
+    /** Where the facts come from: shown as "Sources" and as schema.org citations. */
+    sources: jsonb("sources").$type<{ title: string; url: string }[]>().notNull().default([]),
     publishedAt: timestamp("published_at", { withTimezone: true }),
     ...timestamps,
   },

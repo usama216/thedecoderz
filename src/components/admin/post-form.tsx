@@ -1,10 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useRef, useState, useTransition, type FormEvent } from "react";
+import { useActionState, useMemo, useRef, useState, useTransition, type FormEvent } from "react";
 import { Markdown } from "@/components/posts/markdown";
 import { deletePost, savePost, type FormState } from "@/lib/posts/actions";
-import { POST_TYPES, postPath, postTypeLabels, readingMinutes, SEO_LIMITS, slugify, type PostTypeValue } from "@/lib/posts/shared";
+import {
+  ARTICLE_TEMPLATES,
+  cleanFaqs,
+  cleanSources,
+  cleanTakeaways,
+  POST_TYPES,
+  postPath,
+  postTypeLabels,
+  readingMinutes,
+  SEO_LIMITS,
+  slugify,
+  type Faq,
+  type PostTypeValue,
+  type Source,
+} from "@/lib/posts/shared";
+import { seoChecks } from "./seo-score";
+import { FaqEditor, SeoScore, SourcesEditor, TakeawaysEditor } from "./seo-sections";
 import { Field, inputClass, Notice, StatusBadge } from "./ui";
 import { uploadImage } from "./upload-image";
 
@@ -20,6 +36,10 @@ export type PostFormValues = {
   categoryId: string;
   seoTitle: string;
   seoDescription: string;
+  focusKeyword: string;
+  keyTakeaways: string[];
+  faqs: Faq[];
+  sources: Source[];
 };
 
 type Tool = { label: string; title: string; before: string; after: string; placeholder: string; line?: boolean };
@@ -108,6 +128,14 @@ export function PostForm({ initial, status, categories, canPublish, uploadEnable
     }
   }
 
+  function insertTemplate() {
+    const outline = ARTICLE_TEMPLATES[values.type];
+    if (!values.content.trim()) return set("content", outline);
+    if (confirm("Add the outline at the end of the article?")) set("content", `${values.content.trimEnd()}\n\n${outline}`);
+  }
+
+  const checks = useMemo(() => seoChecks(values), [values]);
+
   function applyTool(tool: Tool) {
     if (tool.line) linePrefix(tool.before, tool.placeholder);
     else insert(tool.before, tool.after, tool.placeholder);
@@ -120,6 +148,9 @@ export function PostForm({ initial, status, categories, canPublish, uploadEnable
     <>
       <form onSubmit={onSubmit} className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_340px]">
         <input type="hidden" name="id" value={values.id} />
+        <input type="hidden" name="keyTakeaways" value={JSON.stringify(cleanTakeaways(values.keyTakeaways))} />
+        <input type="hidden" name="faqs" value={JSON.stringify(cleanFaqs(values.faqs))} />
+        <input type="hidden" name="sources" value={JSON.stringify(cleanSources(values.sources))} />
 
         {/* ---- Main column ---- */}
         <div className="min-w-0 space-y-6">
@@ -226,6 +257,14 @@ export function PostForm({ initial, status, categories, canPublish, uploadEnable
                         {tool.label}
                       </button>
                     ))}
+                    <button
+                      type="button"
+                      title="Insert a ready-made outline for this section"
+                      onClick={insertTemplate}
+                      className="rounded-lg px-2.5 py-1.5 font-mono text-xs font-bold text-global hover:bg-ink"
+                    >
+                      Template
+                    </button>
                     {uploadEnabled && (
                       <button
                         type="button"
@@ -268,10 +307,18 @@ export function PostForm({ initial, status, categories, canPublish, uploadEnable
               }}
             />
           </div>
+
+          <div className="space-y-2 pt-4">
+            <h2 className="text-xl font-extrabold tracking-[-0.02em]">SEO sections</h2>
+            <p className="text-sm text-soft">Optional, but each one helps the post rank and earns readers&apos; trust.</p>
+          </div>
+          <TakeawaysEditor items={values.keyTakeaways} onChange={(items) => set("keyTakeaways", items)} error={errors.keyTakeaways} />
+          <FaqEditor items={values.faqs} onChange={(items) => set("faqs", items)} error={errors.faqs} />
+          <SourcesEditor items={values.sources} onChange={(items) => set("sources", items)} error={errors.sources} />
         </div>
 
         {/* ---- Sidebar ---- */}
-        <aside className="space-y-6 xl:sticky xl:top-6 xl:self-start">
+        <aside className="space-y-6">
           <div className="space-y-3 rounded-3xl bg-surface p-5 ring-1 ring-line ring-inset">
             {canPublish ? (
               published ? (
@@ -321,12 +368,12 @@ export function PostForm({ initial, status, categories, canPublish, uploadEnable
               </select>
             </Field>
             <Field
-              label="Category"
+              label="Topic"
               htmlFor="categoryId"
-              hint={categories.length === 0 ? <Link href="/admin/categories" className="text-accent">Add categories first</Link> : undefined}
+              hint={categories.length === 0 ? <Link href="/admin/categories" className="text-accent">Add topics first</Link> : undefined}
             >
               <select id="categoryId" name="categoryId" value={values.categoryId} onChange={(e) => set("categoryId", e.target.value)} className={inputClass}>
-                <option value="">No category</option>
+                <option value="">No topic</option>
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -387,7 +434,25 @@ export function PostForm({ initial, status, categories, canPublish, uploadEnable
           </div>
 
           <div className="space-y-4 rounded-3xl bg-surface p-5 ring-1 ring-line ring-inset">
-            <p className="text-sm font-bold">Search engine (SEO)</p>
+            <Field
+              label="Focus keyword"
+              htmlFor="focusKeyword"
+              error={errors.focusKeyword}
+              hint="The phrase people type into Google, e.g. “how does inflation work”."
+            >
+              <input
+                id="focusKeyword"
+                name="focusKeyword"
+                value={values.focusKeyword}
+                onChange={(e) => set("focusKeyword", e.target.value)}
+                className={inputClass}
+              />
+            </Field>
+            <SeoScore checks={checks} />
+          </div>
+
+          <div className="space-y-4 rounded-3xl bg-surface p-5 ring-1 ring-line ring-inset">
+            <p className="text-sm font-bold">Google preview</p>
             <div className="rounded-xl bg-ink p-4 ring-1 ring-line ring-inset">
               <p className="truncate font-mono text-[11px] text-muted">thedecoderz.com › {values.type} › {values.slug || "…"}</p>
               <p className="mt-1 line-clamp-2 text-base font-semibold text-[#8ab4f8]">{previewTitle}</p>

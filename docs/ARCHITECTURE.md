@@ -145,6 +145,13 @@ filter, status tabs, search), Topics (add/edit; har topic ka public page `/topic
 Team (sirf admin: members add, role change, password reset, remove), My account
 (naam/bio, password change).
 
+**Post editor ke SEO hisse:** focus keyword + live SEO score (15 checks), Template button
+(News/Blog ka outline), Key takeaways (article ke upar), FAQs (article ke neeche + FAQPage
+schema), Sources (article ke aakhir mein + schema `citation`).
+
+**Images:** S3 bucket khidmathomecare ke saath share hai; is site ki har file sirf
+`thedecoderz/` folder mein jati hai (`src/lib/storage/s3.ts`).
+
 **Naya feature dashboard mein add karna:** page banayein
 `src/app/(admin)/admin/(dashboard)/<naam>/page.tsx` (shuru mein `requireUser()`), phir
 `src/config/admin-nav.ts` mein ek entry. `src/config/sections.ts` mein jo section

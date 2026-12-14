@@ -2,7 +2,7 @@ import "server-only";
 import { and, asc, count, desc, eq, ne, sql } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { getDb, schema } from "@/db";
-import type { PostTypeValue } from "./shared";
+import type { Faq, PostTypeValue, Source } from "./shared";
 
 /**
  * Public, cached reads. Every function here is tagged POSTS_TAG and cached
@@ -32,6 +32,10 @@ export type PostDetail = PostSummary & {
   content: string;
   seoTitle: string | null;
   seoDescription: string | null;
+  focusKeyword: string | null;
+  keyTakeaways: string[];
+  faqs: Faq[];
+  sources: Source[];
 };
 
 const summaryColumns = {
@@ -126,6 +130,10 @@ export async function getPublishedPost(type: PostTypeValue, slug: string): Promi
       content: posts.content,
       seoTitle: posts.seoTitle,
       seoDescription: posts.seoDescription,
+      focusKeyword: posts.focusKeyword,
+      keyTakeaways: posts.keyTakeaways,
+      faqs: posts.faqs,
+      sources: posts.sources,
     })
     .from(posts)
     .leftJoin(users, eq(users.id, posts.authorId))
@@ -139,6 +147,10 @@ export async function getPublishedPost(type: PostTypeValue, slug: string): Promi
     content: row.content,
     seoTitle: row.seoTitle,
     seoDescription: row.seoDescription,
+    focusKeyword: row.focusKeyword,
+    keyTakeaways: row.keyTakeaways ?? [],
+    faqs: row.faqs ?? [],
+    sources: row.sources ?? [],
   };
 }
 

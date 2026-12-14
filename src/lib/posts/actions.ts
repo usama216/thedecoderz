@@ -9,7 +9,7 @@ import { canEditPost, canManageCategories, canPublish, requireUser } from "@/lib
 import { ALLOWED_IMAGE_TYPES, createImageUpload, isUploadConfigured, MAX_IMAGE_BYTES } from "@/lib/storage/s3";
 import { getPostForEdit } from "./admin-queries";
 import { POSTS_TAG } from "./queries";
-import { POST_TYPES, SEO_LIMITS, slugify } from "./shared";
+import { cleanFaqs, cleanSources, cleanTakeaways, EXTRA_LIMITS, POST_TYPES, SEO_LIMITS, slugify } from "./shared";
 
 const { posts, categories } = schema;
 
@@ -25,6 +25,31 @@ const optionalUrl = z
   .union([z.url({ protocol: /^https?$/, error: "Enter a full https:// link" }), z.literal("")])
   .transform(emptyToNull);
 
+/** The SEO lists arrive as JSON strings from hidden inputs in the editor. */
+function jsonList<T extends z.ZodType>(item: T, max: number, clean: (items: z.infer<T>[]) => z.infer<T>[], label: string) {
+  return z
+    .string()
+    .default("[]")
+    .transform((raw, ctx) => {
+      try {
+        const parsed: unknown = JSON.parse(raw || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        ctx.addIssue({ code: "custom", message: `Could not read the ${label}` });
+        return z.NEVER;
+      }
+    })
+    .pipe(z.array(item).max(max, `Use at most ${max} ${label}`))
+    .transform((items) => clean(items));
+}
+
+const takeaway = z.string().max(200, "Keep each takeaway under 200 characters");
+const faq = z.object({
+  q: z.string().max(200, "Keep each question under 200 characters"),
+  a: z.string().max(1000, "Keep each answer under 1000 characters"),
+});
+const source = z.object({ title: z.string().max(200), url: z.string().max(500) });
+
 const postInput = z.object({
   id: optionalUuid,
   type: z.enum(POST_TYPES),
@@ -37,6 +62,10 @@ const postInput = z.object({
   categoryId: optionalUuid,
   seoTitle: z.string().trim().max(100),
   seoDescription: z.string().trim().max(200),
+  focusKeyword: z.string().trim().max(80, "Keep the keyword short").default(""),
+  keyTakeaways: jsonList(takeaway, EXTRA_LIMITS.takeaways, cleanTakeaways, "takeaways"),
+  faqs: jsonList(faq, EXTRA_LIMITS.faqs, cleanFaqs, "questions"),
+  sources: jsonList(source, EXTRA_LIMITS.sources, cleanSources, "sources"),
   intent: z.enum(["draft", "publish", "unpublish"]),
 });
 
@@ -74,6 +103,13 @@ export async function savePost(_prev: FormState, formData: FormData): Promise<Fo
     if (Object.keys(errors).length) return { errors, message: "A few things are missing before this can go live." };
   }
 
+  // Each source needs a name and a working link; each FAQ a question and an answer.
+  const badSource = input.sources.find((src) => !src.title || !/^https?:\/\/\S+\.\S+/.test(src.url));
+  if (badSource) return { errors: { sources: "Give every source a name and a full https:// link" }, message: "Please fix the highlighted fields." };
+  if (input.faqs.some((f) => !f.q || !f.a)) {
+    return { errors: { faqs: "Every question needs an answer (or remove it)" }, message: "Please fix the highlighted fields." };
+  }
+
   const slug = slugify(input.slug || input.title);
   if (!slug) return { errors: { slug: "Use letters or numbers in the URL" } };
 
@@ -96,6 +132,10 @@ export async function savePost(_prev: FormState, formData: FormData): Promise<Fo
     categoryId: input.categoryId,
     seoTitle: input.seoTitle || null,
     seoDescription: input.seoDescription || null,
+    focusKeyword: input.focusKeyword || null,
+    keyTakeaways: input.keyTakeaways,
+    faqs: input.faqs,
+    sources: input.sources,
     status,
     publishedAt: status === "published" ? (existing?.publishedAt ?? new Date()) : existing?.publishedAt ?? null,
   } as const;

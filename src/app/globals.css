@@ -35,6 +35,12 @@ body {
   font-family: var(--font-display);
 }
 
+/* Admin panel: stronger borders so panels, fields and tables stand apart. */
+.admin-ui {
+  --color-line: #3a3e50;
+  --color-surface: #14161d;
+}
+
 ::selection {
   background: var(--color-accent);
   color: var(--color-ink);

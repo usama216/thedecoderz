@@ -31,6 +31,10 @@ export default async function EditPostPage({ params, searchParams }: PageProps<"
         categoryId: post.categoryId ?? "",
         seoTitle: post.seoTitle ?? "",
         seoDescription: post.seoDescription ?? "",
+        focusKeyword: post.focusKeyword ?? "",
+        keyTakeaways: post.keyTakeaways ?? [],
+        faqs: post.faqs ?? [],
+        sources: post.sources ?? [],
       }}
       status={post.status}
       categories={categories}
