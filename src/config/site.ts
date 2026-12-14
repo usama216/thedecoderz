@@ -45,7 +45,7 @@ export const siteConfig = {
    * Public contact address, e.g. contact@thedecoderz.com (Hostinger email).
    * Leave empty until it exists: the contact page then points to social DMs only.
    */
-  contactEmail: "",
+  contactEmail: "contact@thedecoderz.com",
 } as const;
 
 export type SocialLink = {

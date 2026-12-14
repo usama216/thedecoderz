@@ -36,6 +36,17 @@ export function siteSchema() {
         slogan: siteConfig.tagline,
         description: siteConfig.description,
         sameAs: socialLinks.filter((s) => s.href).map((s) => s.href),
+        ...(siteConfig.contactEmail
+          ? {
+              email: siteConfig.contactEmail,
+              contactPoint: {
+                "@type": "ContactPoint",
+                contactType: "editorial",
+                email: siteConfig.contactEmail,
+                url: `${siteConfig.url}/contact`,
+              },
+            }
+          : {}),
       },
       {
         "@type": "WebSite",
